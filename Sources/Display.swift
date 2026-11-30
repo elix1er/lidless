@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import IOKit.pwr_mgt
 
 /// Turns the built-in display on and off, as if the lid were closed.
 ///
@@ -43,6 +44,15 @@ enum Display {
             CGCancelDisplayConfiguration(config)
             return false
         }
-        return CGCompleteDisplayConfiguration(config, .forSession) == .success
+        guard CGCompleteDisplayConfiguration(config, .forSession) == .success else { return false }
+        if enabled { wake() }
+        return true
+    }
+
+    /// A display that comes back can stay black until something counts as user activity.
+    private static func wake() {
+        var assertion = IOPMAssertionID(0)
+        IOPMAssertionDeclareUserActivity("Lidless restored the built-in display" as CFString,
+                                         kIOPMUserActiveLocal, &assertion)
     }
 }

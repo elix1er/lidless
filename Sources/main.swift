@@ -51,8 +51,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     // MARK: State
 
-    /// The built-in display is off only while the mode is on and an external display is connected.
+    /// Delays for the follow-up checks after every refresh. When an external display is unplugged,
+    /// macOS can still list it for a moment, or reject the change while it reconfigures. A single
+    /// check would then leave the built-in display black with nothing left to correct it.
+    private static let followUpDelays: [TimeInterval] = [0.5, 1.5, 4, 8]
+    private var followUps: [DispatchWorkItem] = []
+
+    /// Reconciles now, then checks again a few times so a missed or rejected change is corrected.
     private func refresh() {
+        followUps.forEach { $0.cancel() }
+        followUps = Self.followUpDelays.map { delay in
+            let work = DispatchWorkItem { [weak self] in self?.reconcile() }
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
+            return work
+        }
+        reconcile()
+    }
+
+    /// The built-in display is off only while the mode is on and an external display is connected.
+    /// Safe to call repeatedly: it only acts when the display is not in the wanted state.
+    private func reconcile() {
         let displays = Display.Snapshot.current()
         if let builtin = displays.builtin { builtinID = builtin }
 
