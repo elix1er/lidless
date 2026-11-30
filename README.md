@@ -39,7 +39,7 @@ The setting is remembered after a restart. The icon shows a crossed-out laptop w
 
 Lidless only keeps the built-in display off while an external display is connected. It checks again every time the display setup changes:
 
-- **Unplug the external display** and the built-in display comes straight back. Plug it in again and it goes dark again, as long as the mode is still on.
+- **Unplug the external display** and the built-in display comes straight back. Plug it in again and it goes dark again, as long as the mode is still on. macOS can report an unplug late or reject the change while it reconfigures, so Lidless checks again after 0.5, 1.5, 4 and 8 seconds and wakes the display once it's back.
 - **Quit Lidless**, from the menu or with `kill`, and the built-in display comes back.
 - **Wake from sleep** and Lidless applies your setting again.
 - **Log out or restart** and macOS turns the built-in display back on, because the change only lasts for the current session.
